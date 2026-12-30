@@ -1,0 +1,7 @@
+services:
+  practica-rota:
+    build: .
+    image: practica-firmas
+    container_name: practica-rota
+    ports:
+      - "8001:8000"

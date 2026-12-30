@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Documentos de {{ user.username }}</h1>
+<ul>
+  {% for doc in documentos %}
+  <li><a href="{% url 'descargar' doc.pk %}">{{ doc.titulo }}</a> ({{ doc.descargas }} descargas)</li>
+  {% empty %}
+  <li>No tienes documentos.</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Salir</button></form>
+{% endblock %}

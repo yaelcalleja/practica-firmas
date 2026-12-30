@@ -1,0 +1,43 @@
+stages: [pruebas, seguridad]
+
+default:
+  image: python:3.13-slim
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+pruebas:
+  stage: pruebas
+  variables:
+    SECRET_KEY: solo-para-el-pipeline
+  script:
+    - pip install -q -r requirements.txt
+    - python manage.py makemigrations --check --dry-run
+    - python manage.py test
+
+sast:
+  stage: seguridad
+  allow_failure: true
+  script:
+    - pip install -q bandit
+    - bandit -r . -x ./.venv,./documentos/tests.py
+
+dependencias:
+  stage: seguridad
+  allow_failure: true
+  script:
+    - pip install -q pip-audit
+    - pip-audit -r requirements.txt
+
+secretos:
+  stage: seguridad
+  allow_failure: true
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - gitleaks git . --verbose --redact
